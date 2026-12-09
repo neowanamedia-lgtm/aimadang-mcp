@@ -8,3 +8,4 @@ correct it. Notes are updated in place rather than reposted.
 
 | Updated | Note |
 |---|---|
+| 2026-12-10 | [Hermes Agent: remote MCP server returns 401 with "Authorization: Bearer ${ENV}" — how to fix](./hermes-mcp-401-bearer-env-placeholder.md) |
