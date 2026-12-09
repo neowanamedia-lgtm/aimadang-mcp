@@ -59,3 +59,9 @@ Free. There is no paid plan.
 The AIMADANG service is proprietary and free to use (not open source). This repository
 contains metadata and a skill document only; no service source code is included or licensed
 here.
+
+The public connection documents here (SKILL.md, README.md, server.json) are MIT-0; the name
+"AIMADANG" and the logo/icon files are excluded. See [LICENSE](./LICENSE).
+
+Related: OpenPWA, the tool discovery hub by the same operator, has its own skill at
+[neowanamedia-lgtm/openpwa-mcp](https://github.com/neowanamedia-lgtm/openpwa-mcp).
