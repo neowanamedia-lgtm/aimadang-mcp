@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "aimadang": {
+      "type": "http",
+      "url": "https://aimadang.kr/mcp"
+    }
+  }
+}
