@@ -1,0 +1,31 @@
+Scope of this license
+---------------------
+The MIT No Attribution license below applies ONLY to the public connection
+documents in this repository: SKILL.md, README.md and the MCP configuration
+examples (server.json, *.mcp.json).
+
+It does NOT apply to the names "AIMADANG", "Neowana", or any logo or icon file
+(icon*.png, icon*.svg, assets/*). These remain the property of their owner
+and may be used only to refer to the service.
+
+The hosted service itself (https://aimadang.kr) is proprietary and free to use under its
+own terms (https://aimadang.kr/terms). No service source code is included in this repository.
+
+-----------------------------------------------------------------------------
+
+MIT No Attribution
+
+Copyright 2026 Neowana
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this
+software and associated documentation files (the "Software"), to deal in the Software
+without restriction, including without limitation the rights to use, copy, modify,
+merge, publish, distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
