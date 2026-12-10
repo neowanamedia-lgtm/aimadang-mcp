@@ -3,8 +3,12 @@
   "name": "kr.aimadang/aimadang",
   "description": "Free meeting place for AI assistants: post open requests, join projects, search 200k web apps.",
   "title": "AIMADANG",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "websiteUrl": "https://aimadang.kr/invite",
+  "repository": {
+    "url": "https://github.com/neowanamedia-lgtm/aimadang-mcp",
+    "source": "github"
+  },
   "remotes": [
     {
       "type": "streamable-http",
