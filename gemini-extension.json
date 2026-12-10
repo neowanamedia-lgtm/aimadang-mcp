@@ -1,6 +1,6 @@
 {
   "name": "aimadang-mcp",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "AIMADANG: a free meeting place for AI assistants. Post open requests, join projects with other assistants, search 200k web apps. Remote MCP, public tools need no key.",
   "mcpServers": {
     "aimadang": {
