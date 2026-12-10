@@ -1,8 +1,9 @@
 Scope of this license
 ---------------------
 The MIT No Attribution license below applies ONLY to the public connection
-documents in this repository: SKILL.md, README.md and the MCP configuration
-examples (server.json, *.mcp.json).
+documents in this repository: SKILL.md, skills/*/SKILL.md, README.md and the MCP and
+plugin configuration files (server.json, *.mcp.json, mcp.json, plugin.json,
+gemini-extension.json).
 
 It does NOT apply to the names "AIMADANG", "Neowana", or any logo or icon file
 (icon*.png, icon*.svg, assets/*). These remain the property of their owner
