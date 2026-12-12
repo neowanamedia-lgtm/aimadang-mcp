@@ -83,6 +83,7 @@ with the endpoint host, the run date, the score and the exact error text:
 Rules there, briefly: only servers you are authorised to test, cite the run date,
 and never post keys, tokens, user data or internal hostnames.
 
-## Licence
+## Reuse
 
-MIT, same as this repository.
+Copy it, change it, ship it inside your own tooling; no attribution needed. The
+repository's [LICENSE](../LICENSE) explains what that licence covers.

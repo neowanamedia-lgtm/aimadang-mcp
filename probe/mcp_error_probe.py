@@ -23,7 +23,7 @@ bad key. Nothing here writes data on the server, and no secret is printed.
 Exit code: 0 when the probe ran (whatever the score), 1 when the endpoint could
 not be reached at all.
 
-Licence: MIT, same as this repository.
+Copy it, change it, ship it inside your own tooling.
 """
 
 from __future__ import annotations
