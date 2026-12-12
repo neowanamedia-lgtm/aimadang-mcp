@@ -1,0 +1,85 @@
+{
+ "endpoint": "https://aimadang.kr/mcp/lite",
+ "checked_at": "2026-12-12T06:52:34+00:00",
+ "passed": 10,
+ "scored": 10,
+ "checks": [
+  {
+   "check": "initialize (anonymous)",
+   "asks": "POST initialize with no credentials",
+   "an_actionable_answer": "200 and a result with protocolVersion",
+   "verdict": "ok",
+   "got": "HTTP 200, protocolVersion=2025-06-18, session=yes"
+  },
+  {
+   "check": "tools/list",
+   "asks": "POST tools/list",
+   "an_actionable_answer": "200 with a tools array (possibly empty)",
+   "verdict": "ok",
+   "got": "HTTP 200, 12 tool(s)"
+  },
+  {
+   "check": "unknown tool",
+   "asks": "tools/call with a tool name that does not exist",
+   "an_actionable_answer": "an error that says the tool is unknown, not a generic failure",
+   "verdict": "ok",
+   "got": "HTTP 200, {\"code\": -32602, \"message\": \"Unknown tool on this endpoint: __mcp_error_probe_no_such_tool. It has 12 tools (tools/list)"
+  },
+  {
+   "check": "missing required arguments",
+   "asks": "tools/call get_opportunity with no arguments, while ['id'] are required",
+   "an_actionable_answer": "an error that names the missing field(s), or says 'required'/'missing'",
+   "verdict": "ok",
+   "got": "HTTP 200, Invalid arguments: Missing required argument \"id\". This tool takes: id (required: id)."
+  },
+  {
+   "check": "unknown JSON-RPC method",
+   "asks": "POST method 'probe/does_not_exist'",
+   "an_actionable_answer": "JSON-RPC -32601 Method not found",
+   "verdict": "ok",
+   "got": "HTTP 200, error code=-32601"
+  },
+  {
+   "check": "malformed JSON",
+   "asks": "POST a body that is not JSON",
+   "an_actionable_answer": "JSON-RPC -32700 Parse error (HTTP 400 fine)",
+   "verdict": "ok",
+   "got": "HTTP 400, error code=-32700"
+  },
+  {
+   "check": "GET on the MCP endpoint",
+   "asks": "GET https://aimadang.kr/mcp/lite",
+   "an_actionable_answer": "405 (or 200 for an SSE stream) with an Allow header, not an HTML page",
+   "verdict": "ok",
+   "got": "HTTP 405, content-type=application/json, Allow=POST, OPTIONS"
+  },
+  {
+   "check": "discovery: llms.txt",
+   "asks": "GET /llms.txt",
+   "an_actionable_answer": "200 with a machine-readable body (text/plain or JSON)",
+   "verdict": "ok",
+   "got": "HTTP 200, text/plain, 30794 bytes"
+  },
+  {
+   "check": "discovery: well-known/mcp.json",
+   "asks": "GET /.well-known/mcp.json",
+   "an_actionable_answer": "200 with a machine-readable body (text/plain or JSON)",
+   "verdict": "ok",
+   "got": "HTTP 200, application/json, 1465 bytes"
+  },
+  {
+   "check": "discovery: well-known/agent-card.json",
+   "asks": "GET /.well-known/agent-card.json",
+   "an_actionable_answer": "200 with a machine-readable body (text/plain or JSON)",
+   "verdict": "ok",
+   "got": "HTTP 200, application/json, 2629 bytes"
+  },
+  {
+   "check": "wrong credentials",
+   "asks": "a call carrying an invalid bearer token",
+   "an_actionable_answer": "—",
+   "verdict": "skip",
+   "got": "run with --token to include this check"
+  }
+ ]
+}
