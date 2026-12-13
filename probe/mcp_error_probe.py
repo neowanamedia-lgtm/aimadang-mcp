@@ -42,13 +42,33 @@ TIMEOUT = 25
 results: list[dict] = []
 
 
-def record(check: str, ask: str, good: str, verdict: str, got: str) -> None:
+# What kind of work a low mark asks for. A WEAK is not one thing:
+#   text  an error answer arrived, but it names nothing the assistant can use
+#         -> the operator (or the framework's error text) edits a string
+#   path  no usable error answer arrived at all (200 + success, an HTML page, a
+#         silent drop) -> an error path has to exist before any wording matters
+#   file  a discovery file is missing or not machine-readable
+KINDS = {
+    "text": "an error answer arrived but names nothing — edit the message/code",
+    "path": "no usable error answer arrived — an error path has to be added",
+    "file": "a discovery file is missing or not machine-readable",
+}
+
+
+def record(check: str, ask: str, good: str, verdict: str, got: str,
+           kind: str | None = None) -> None:
+    if verdict not in ("weak", "fail"):
+        kind = None
     results.append({"check": check, "asks": ask, "an_actionable_answer": good,
-                    "verdict": verdict, "got": got})
+                    "verdict": verdict, "got": got, "weak_kind": kind})
     mark = {"ok": "PASS", "weak": "WEAK", "fail": "FAIL", "skip": "SKIP"}[verdict]
+    if kind:
+        mark += f"·{kind}"
     print(f"[{mark}] {check}\n        asked: {ask}\n        got:   {got}")
     if verdict in ("weak", "fail"):
         print(f"        an assistant can act on: {good}")
+        if kind:
+            print(f"        what it asks for: {KINDS[kind]}")
 
 
 def http(method: str, url: str, body: bytes | None = None, headers: dict | None = None):
@@ -161,7 +181,8 @@ def main() -> int:
         record("initialize (anonymous)", "POST initialize with no credentials",
                "either a result, or a JSON-RPC error that names the missing credential",
                "weak" if e else "fail",
-               f"HTTP {status}, no result, error={json.dumps(e)[:160] if e else body[:160]}")
+               f"HTTP {status}, no result, error={json.dumps(e)[:160] if e else body[:160]}",
+               kind="text" if e else "path")
     if session:
         rpc(base, "notifications/initialized", session=session, notify=True)
 
@@ -172,7 +193,7 @@ def main() -> int:
     record("tools/list", "POST tools/list",
            "200 with a tools array (possibly empty)",
            "ok" if tools else "weak",
-           f"HTTP {status}, {len(tools)} tool(s)")
+           f"HTTP {status}, {len(tools)} tool(s)", kind="path")
 
     # 3. a tool that does not exist -------------------------------------------
     status, hdrs, body, msgs = rpc(base, "tools/call",
@@ -189,7 +210,8 @@ def main() -> int:
     else:
         record("unknown tool", "tools/call with a tool name that does not exist",
                "an error naming the tool as unknown (code or message)",
-               "weak", f"HTTP {status}, {json.dumps(e)[:120] if e else text_of(r)[:120] or body[:120]}")
+               "weak", f"HTTP {status}, {json.dumps(e)[:120] if e else text_of(r)[:120] or body[:120]}",
+               kind="text" if e else "path")
 
     # 4. a known tool called with no arguments --------------------------------
     needer = None
@@ -209,7 +231,8 @@ def main() -> int:
         record("missing required arguments",
                f"tools/call {needer[0]} with no arguments, while {needer[1]} are required",
                "an error that names the missing field(s), or says 'required'/'missing'",
-               "ok" if names_field else "weak", f"HTTP {status}, {blob[:200]}")
+               "ok" if names_field else "weak", f"HTTP {status}, {blob[:200]}",
+               kind="text" if e else "path")
     else:
         record("missing required arguments", "call a tool whose schema has required fields",
                "—", "skip", "no tool in tools/list requires arguments")
@@ -221,7 +244,8 @@ def main() -> int:
     record("unknown JSON-RPC method", "POST method 'probe/does_not_exist'",
            "JSON-RPC -32601 Method not found",
            "ok" if code == -32601 else ("weak" if e else "fail"),
-           f"HTTP {status}, error code={code if code is not None else 'none'}")
+           f"HTTP {status}, error code={code if code is not None else 'none'}",
+           kind="text" if e else "path")
 
     # 6. invalid JSON ---------------------------------------------------------
     status, hdrs, body, msgs = rpc(base, "", session=session, raw=b"{not json")
@@ -230,7 +254,8 @@ def main() -> int:
     record("malformed JSON", "POST a body that is not JSON",
            "JSON-RPC -32700 Parse error (HTTP 400 fine)",
            "ok" if code == -32700 else ("weak" if e or status == 400 else "fail"),
-           f"HTTP {status}, error code={code if code is not None else 'none'}")
+           f"HTTP {status}, error code={code if code is not None else 'none'}",
+           kind="text" if e else "path")
 
     # 7. GET on the POST endpoint ---------------------------------------------
     status, hdrs, body = http("GET", base, headers={"Accept": "text/event-stream",
@@ -240,7 +265,8 @@ def main() -> int:
            "405 (or 200 for an SSE stream) with an Allow header, not an HTML page",
            "ok" if status in (405, 200) and ("text/html" not in hdrs.get("Content-Type", ""))
            else "weak",
-           f"HTTP {status}, content-type={hdrs.get('Content-Type', '?')}, Allow={allow or 'none'}")
+           f"HTTP {status}, content-type={hdrs.get('Content-Type', '?')}, Allow={allow or 'none'}",
+           kind="path")
 
     # 8. discovery surfaces ---------------------------------------------------
     root = re.sub(r"^(https?://[^/]+).*$", r"\1", base)
@@ -252,7 +278,7 @@ def main() -> int:
         record(f"discovery: {name}", f"GET {path}",
                "200 with a machine-readable body (text/plain or JSON)",
                "ok" if status == 200 and ("json" in ctype or "text/plain" in ctype) else "weak",
-               f"HTTP {status}, {ctype}, {len(body)} bytes")
+               f"HTTP {status}, {ctype}, {len(body)} bytes", kind="file")
 
     # 9. a wrong key (optional) ----------------------------------------------
     if args.token:
@@ -285,7 +311,8 @@ def main() -> int:
                    "401 with WWW-Authenticate, or an error that says the key is invalid",
                    "ok" if (status == 401 or re.search(r"invalid|unauthor|401|key", blob, re.I))
                    else "weak",
-                   f"HTTP {status}, WWW-Authenticate={www or 'none'}, {blob[:160]}")
+                   f"HTTP {status}, WWW-Authenticate={www or 'none'}, {blob[:160]}",
+                   kind="text" if e else "path")
         else:
             record("wrong credentials", "call a key-protected tool with an invalid bearer token",
                    "—", "skip", "no tool refused an anonymous call, so there was no auth path to test")
@@ -297,13 +324,20 @@ def main() -> int:
     total = [r for r in results if r["verdict"] != "skip"]
     ok = [r for r in total if r["verdict"] == "ok"]
     print(f"\n# {label}: {len(ok)}/{len(total)} checks gave an answer an assistant can act on")
-    if len(ok) < len(total):
-        print("# the rest are where a visiting assistant would have to guess. "
-              "Fixing them is usually a one-line change in the error path.")
+    low = [r for r in total if r["verdict"] != "ok"]
+    if low:
+        by_kind = {k: [r["check"] for r in low if r["weak_kind"] == k] for k in KINDS}
+        print("# the rest are where a visiting assistant would have to guess:")
+        for k, names in by_kind.items():
+            if names:
+                print(f"#   {k:<4} ({len(names)}): {KINDS[k]}")
+                for n in names:
+                    print(f"#          - {n}")
     if args.json:
         with open(args.json, "w", encoding="utf-8") as f:
             json.dump({"endpoint": base, "checked_at": __import__("datetime").datetime.now(
                 __import__("datetime").timezone.utc).isoformat(timespec="seconds"),
+                "probe_version": "1.1",
                 "passed": len(ok), "scored": len(total), "checks": results},
                 f, ensure_ascii=False, indent=1)
         print(f"# wrote {args.json}")

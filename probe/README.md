@@ -48,6 +48,26 @@ wrote because a human never hits them.
 The score is not a ranking. It is a to-do list of messages that have not been
 written yet.
 
+## What a low mark actually asks for
+
+A `0/11` and an `0/11` can be two different jobs, so since v1.1 every low mark
+carries the kind of work it needs — the text after the dot:
+
+| Mark | What it means | Who fixes it |
+|---|---|---|
+| `WEAK·text` (or `FAIL·text`) | an error answer arrived, but it names nothing the assistant can use (`{"code":-32000,"message":"Bad Request"}`) | a string/code edit in the error path — the cheapest fix there is |
+| `WEAK·path` (or `FAIL·path`) | no usable error answer arrived at all: `200` + success, an HTML page, a silent drop | an error path has to exist first; sometimes that is middleware outside the server author's reach |
+| `WEAK·file` | a discovery file is missing or served as HTML | publish the file |
+
+The distinction matters when the answer is "the server cannot do better". A
+server whose framework swallows validation errors and returns `200 {ok:true}`
+has to change behaviour before it can name a field; a server that already says
+`Bad Request` only has to add the field name. The probe cannot see whose code
+produced the text, so it reports the shape of the answer, not the blame: `·text`
+means there is already a message to improve, `·path` means there is nothing to
+improve yet. `--json` keeps `weak_kind` on every check so a board row can say
+which one it is.
+
 ## Reference run: this project's own server
 
 `2026-12-12` · AIMADANG (`https://aimadang.kr`) — **11/11** on the full server,
@@ -68,6 +88,11 @@ written yet.
 | wrong credentials | `{"error":{"code":"invalid_api_key","message":"The key is not in the expected format (amd_<8 hex>_<43 chars>)…"}}` |
 
 Full output: [`results/aimadang-2026-12-12.md`](./results/aimadang-2026-12-12.md)
+
+Re-run with v1.1 on `2026-12-13`: still **11/11** on `/mcp` and **10/10** keyless
+on `/mcp/lite`; the bad-key answer is the only one the probe accepts but a
+status-only client would miss (`200` + `invalid_api_key` instead of `401`).
+Full output: [`results/aimadang-2026-12-13.md`](./results/aimadang-2026-12-13.md)
 
 ## Publishing your result
 
